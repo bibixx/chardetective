@@ -1,7 +1,7 @@
-import { FixedSizeList as List, ListOnScrollProps } from "react-window";
-import AutoSizer from "react-virtualized-auto-sizer";
+import { List, ListImperativeAPI, RowComponentProps } from "react-window";
+import { AutoSizer } from "react-virtualized-auto-sizer";
 import styles from "./CharacterSelect.module.scss";
-import { MutableRefObject, useCallback, useMemo, useRef, useState } from "react";
+import { Ref, UIEvent, useCallback, useMemo, useRef, useState } from "react";
 import cn from "classnames";
 import { CharacterSelectPopup } from "../CharacterSelectPopup/CharacterSelectPopup";
 
@@ -14,8 +14,8 @@ interface CharacterSelectProps {
     [key: number]: string;
   };
 
-  listRef?: MutableRefObject<List | null>;
-  onListScroll?: (props: ListOnScrollProps) => void;
+  listRef?: Ref<ListImperativeAPI>;
+  onListScroll?: (e: UIEvent<HTMLElement>) => void;
 }
 
 interface LineData {
@@ -27,11 +27,6 @@ interface LineData {
   selectedCharacters: number[];
   selectedElementIndex: number | null;
   setSelectedElement: (ref: HTMLSpanElement | null) => void;
-}
-interface LineProps {
-  data: LineData;
-  index: number;
-  style: React.CSSProperties;
 }
 
 export const CharacterSelect = ({
@@ -105,21 +100,22 @@ export const CharacterSelect = ({
 
   return (
     <pre className={cn(styles.wrapper, styles.mono)} ref={wrapperRef}>
-      <AutoSizer>
-        {({ height, width }) => (
-          <List<LineData>
-            height={height}
-            itemCount={lines.length}
-            itemSize={21}
-            width={width}
-            itemData={lineData}
-            ref={listRef}
-            onScroll={onListScroll}
-          >
-            {Line}
-          </List>
-        )}
-      </AutoSizer>
+      <AutoSizer
+        renderProp={({ height, width }) =>
+          height != null &&
+          width != null && (
+            <List
+              style={{ height, width }}
+              rowComponent={Line}
+              rowCount={lines.length}
+              rowHeight={21}
+              rowProps={lineData}
+              listRef={listRef}
+              onScroll={onListScroll}
+            />
+          )
+        }
+      />
       <CharacterSelectPopup
         anchor={selectedElement}
         onClose={onCharacterSelectPopupClose}
@@ -131,17 +127,18 @@ export const CharacterSelect = ({
   );
 };
 
-const Line = ({ data, index: lineIndex, style }: LineProps) => {
-  const {
-    lines,
-    isSelectable,
-    lineLengths,
-    onCharacterClicked,
-    onClearCharacter,
-    selectedCharacters,
-    selectedElementIndex,
-    setSelectedElement,
-  } = data;
+const Line = ({
+  index: lineIndex,
+  style,
+  lines,
+  isSelectable,
+  lineLengths,
+  onCharacterClicked,
+  onClearCharacter,
+  selectedCharacters,
+  selectedElementIndex,
+  setSelectedElement,
+}: RowComponentProps<LineData>) => {
   const line = lines[lineIndex] ?? "";
 
   return (

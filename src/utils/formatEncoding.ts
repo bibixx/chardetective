@@ -104,7 +104,6 @@ const encodingNames = {
 };
 
 type EncodingNames = typeof encodingNames;
-// eslint-disable-next-line @typescript-eslint/ban-types
 type Encoding = keyof EncodingNames | (string & {});
 export const formatEncoding = (encoding: Encoding | null, length: "long" | "short" = "long") => {
   if (encoding == null) {

@@ -1,6 +1,6 @@
 import classNames from "classnames";
 import { MutableRefObject, useEffect, useMemo, useRef, useState } from "react";
-import { usePopper } from "react-popper";
+import { autoUpdate, flip, shift, useFloating } from "@floating-ui/react-dom";
 import { useClickOutsidePopup } from "./hooks/useClickOutsidePopup";
 import styles from "./CharacterSelectPopup.module.scss";
 import { Save, Trash2 } from "react-feather";
@@ -50,14 +50,12 @@ export const CharacterSelectPopup = ({
   });
   useOnEsc({ onEsc: onClose, isEnabled: isOpen });
 
-  const {
-    styles: popperStyles,
-    attributes,
-    state,
-  } = usePopper(anchor, popperElement, {
+  const { floatingStyles, placement } = useFloating({
+    elements: { reference: anchor, floating: popperElement },
     placement: "top-start",
     strategy: "fixed",
-    modifiers: [],
+    middleware: [flip(), shift()],
+    whileElementsMounted: autoUpdate,
   });
 
   const onSubmit = (e: React.FormEvent) => {
@@ -81,11 +79,10 @@ export const CharacterSelectPopup = ({
         ref={setPopperElement}
         className={classNames(styles.popup, {
           [styles.isOpen]: isOpen,
-          [styles.placementTopStart]: state?.placement === "top-start",
-          [styles.placementTopEnd]: state?.placement === "top-end",
+          [styles.placementTopStart]: placement === "top-start",
+          [styles.placementTopEnd]: placement === "top-end",
         })}
-        style={popperStyles.popper}
-        {...attributes.popper}
+        style={floatingStyles}
       >
         <form onSubmit={onSubmit} className={styles.form}>
           <label htmlFor="character" className={styles.label}>

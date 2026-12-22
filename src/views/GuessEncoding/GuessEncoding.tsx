@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { FixedSizeList as List, ListOnScrollProps } from "react-window";
+import { RefObject, UIEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ListImperativeAPI, useListRef } from "react-window";
 import styles from "./GuessEncoding.module.scss";
 import { CharacterSelect } from "../../components/CharacterSelect/CharacterSelect";
 import { Button } from "../../components/Button/Button";
@@ -173,20 +173,32 @@ const findMatchingEncodings = (comparisons: Record<number, string>, decodedPermu
 };
 
 const useSyncedScroll = () => {
-  const pane1Ref = useRef<List | null>(null);
-  const pane2Ref = useRef<List | null>(null);
+  const pane1Ref = useListRef(null);
+  const pane2Ref = useListRef(null);
+  // The pane we scrolled ourselves. Its next scroll event must not be synced back.
+  const requestedScrollRef = useRef<HTMLElement | null>(null);
 
-  const onPane1Scroll = useCallback((props: ListOnScrollProps) => {
-    if (!props.scrollUpdateWasRequested) {
-      pane2Ref.current?.scrollTo(props.scrollOffset);
+  const syncScroll = useCallback((e: UIEvent<HTMLElement>, otherPaneRef: RefObject<ListImperativeAPI | null>) => {
+    if (requestedScrollRef.current === e.currentTarget) {
+      requestedScrollRef.current = null;
+      return;
+    }
+
+    const otherPane = otherPaneRef.current?.element;
+    if (otherPane == null) {
+      return;
+    }
+
+    const previousScrollTop = otherPane.scrollTop;
+    otherPane.scrollTop = e.currentTarget.scrollTop;
+
+    if (otherPane.scrollTop !== previousScrollTop) {
+      requestedScrollRef.current = otherPane;
     }
   }, []);
 
-  const onPane2Scroll = useCallback((props: ListOnScrollProps) => {
-    if (!props.scrollUpdateWasRequested) {
-      pane1Ref.current?.scrollTo(props.scrollOffset);
-    }
-  }, []);
+  const onPane1Scroll = useCallback((e: UIEvent<HTMLElement>) => syncScroll(e, pane2Ref), [syncScroll, pane2Ref]);
+  const onPane2Scroll = useCallback((e: UIEvent<HTMLElement>) => syncScroll(e, pane1Ref), [syncScroll, pane1Ref]);
 
   return {
     pane1Ref,

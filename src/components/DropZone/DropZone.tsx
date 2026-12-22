@@ -54,7 +54,7 @@ export const DropZone = ({ onSelect, compact = false, label }: DropZoneProps) =>
           return (
             <>
               <Button {...getRootProps()} variant="secondary" icon={FileIcon}>
-                <input {...getInputProps()} />
+                <input {...getInputProps({ style: { display: "none" } })} />
                 <div>{label}</div>
               </Button>
               <div {...getRootProps()} className={cn(styles.fullScreen, { [styles.isVisible]: isDragging })}></div>
@@ -72,7 +72,7 @@ export const DropZone = ({ onSelect, compact = false, label }: DropZoneProps) =>
                 [styles.isCompact]: compact,
               })}
             >
-              <input {...getInputProps()} />
+              <input {...getInputProps({ style: { display: "none" } })} />
               <div>{label}</div>
             </button>
             <div {...getRootProps()} className={cn(styles.fullScreen, { [styles.isVisible]: isDragging })}></div>

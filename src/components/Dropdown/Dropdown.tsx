@@ -21,7 +21,7 @@ export const Dropdown = ({ items, selectedValueId, setSelectedValue, renderTrigg
 
   return (
     <div className={styles.dropdownWrapper}>
-      <Listbox value={selectedValue ?? ""} onChange={setSelectedValue}>
+      <Listbox value={selectedValue ?? null} onChange={(newValue) => newValue && setSelectedValue(newValue)}>
         <Listbox.Button
           as={Button}
           variant="secondary"
